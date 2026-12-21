@@ -65,8 +65,7 @@
         <field name="inherit_id" ref="base.view_partner_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="🏫 Mizan Profile" name="mizan_profile"
-                      attrs="{'invisible': [('customer_rank', '=', 0)]}">
+                <page string="🏫 Mizan Profile" name="mizan_profile">
                     <group>
                         <group string="Classification">
                             <field name="customer_type"/>

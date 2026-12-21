@@ -1,4 +1,4 @@
-# 🏫 Mizan Tech Institute — Sales ERP (Tiiseraleh)
+# 🏫 Mizan Tech Institute — Sales ERP
 
 > Built on **Odoo 16** | Port **8087** | Custom Sales ERP with AI Features
 
@@ -6,7 +6,7 @@
 
 ## 📋 Project Overview
 
-This is a fully customized Sales ERP system built for **Mizan Tech Institute**, branded as **Tiiseraleh**.
+This is a fully customized Sales ERP system built for **Mizan Tech Institute**.
 
 | Item | Detail |
 |---|---|

@@ -5,13 +5,13 @@
     <record id="mizan_crm_lead_form" model="ir.ui.view">
         <field name="name">mizan.crm.lead.form</field>
         <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_lead_all_leads"/>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page string="🤖 AI Scoring" name="ai_scoring">
                     <group>
                         <group string="AI Score">
-                            <field name="ai_score" widget="percentpie"/>
+                            <field name="ai_score"/>
                             <field name="ai_grade"/>
                             <field name="institute_program"/>
                             <field name="follow_up_date"/>
@@ -20,8 +20,7 @@
                             <button name="action_score_lead"
                                     string="🤖 Score This Lead"
                                     type="object"
-                                    class="btn-primary"
-                                    icon="fa-magic"/>
+                                    class="btn-primary"/>
                         </group>
                     </group>
                     <group string="AI Next Action">
@@ -32,21 +31,7 @@
         </field>
     </record>
 
-    <!-- ─── CRM Leads List Extension ─── -->
-    <record id="mizan_crm_lead_tree" model="ir.ui.view">
-        <field name="name">mizan.crm.lead.tree</field>
-        <field name="model">crm.lead</field>
-        <field name="inherit_id" ref="crm.crm_case_tree2_leads"/>
-        <field name="arch" type="xml">
-            <xpath expr="//field[@name='expected_revenue']" position="after">
-                <field name="ai_score" string="AI Score"/>
-                <field name="ai_grade" string="Grade"/>
-                <field name="institute_program" string="Program"/>
-            </xpath>
-        </field>
-    </record>
-
-    <!-- ─── Score All Leads Action ─── -->
+    <!-- ─── Score All Leads Server Action ─── -->
     <record id="action_score_all_leads" model="ir.actions.server">
         <field name="name">Score All Leads with AI</field>
         <field name="model_id" ref="crm.model_crm_lead"/>
