@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<template id="mizan_sale_report_document">
+    <t t-call="web.html_container">
+        <t t-foreach="docs" t-as="doc">
+            <t t-call="web.external_layout">
+                <div class="page">
+
+                    <!-- ── Mizan Tech Header ── -->
+                    <div class="row mb-4" style="border-bottom: 3px solid #2E86AB; padding-bottom: 10px;">
+                        <div class="col-6">
+                            <h2 style="color: #2E86AB; font-weight: bold;">
+                                🏫 Mizan Tech Institute
+                            </h2>
+                            <p style="color: #666; font-size: 12px;">
+                                Tiiseraleh - Sales ERP System
+                            </p>
+                        </div>
+                        <div class="col-6 text-right">
+                            <h3 style="color: #333;">
+                                <t t-if="doc.state == 'draft'">QUOTATION</t>
+                                <t t-else="">SALE ORDER</t>
+                            </h3>
+                            <p>
+                                <strong>Ref:</strong>
+                                <t t-esc="doc.mizan_reference or doc.name"/>
+                            </p>
+                            <p>
+                                <strong>Date:</strong>
+                                <span t-field="doc.date_order" t-options='{"widget": "date"}'/>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- ── Customer Info ── -->
+                    <div class="row mb-3">
+                        <div class="col-6">
+                            <strong>Bill To:</strong>
+                            <address>
+                                <span t-field="doc.partner_id"
+                                      t-options='{"widget": "contact", "fields": ["name","address"]}'/>
+                            </address>
+                        </div>
+                        <div class="col-6">
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <td><strong>Branch:</strong></td>
+                                    <td><t t-esc="dict(doc._fields['institute_branch'].selection).get(doc.institute_branch, '')"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Category:</strong></td>
+                                    <td><t t-esc="dict(doc._fields['sales_category'].selection).get(doc.sales_category, '')"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>AI Score:</strong></td>
+                                    <td><t t-esc="doc.ai_lead_score"/>/100</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Salesperson:</strong></td>
+                                    <td><t t-esc="doc.user_id.name"/></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Order Lines ── -->
+                    <table class="table table-sm mt-4">
+                        <thead style="background-color: #2E86AB; color: white;">
+                            <tr>
+                                <th>#</th>
+                                <th>Product / Service</th>
+                                <th class="text-right">Qty</th>
+                                <th class="text-right">Unit Price</th>
+                                <th class="text-right">Discount</th>
+                                <th class="text-right">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-foreach="doc.order_line" t-as="line">
+                                <tr>
+                                    <td><t t-esc="line_index + 1"/></td>
+                                    <td>
+                                        <span t-field="line.product_id"/>
+                                        <t t-if="line.name">
+                                            <br/>
+                                            <small t-field="line.name"/>
+                                        </t>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.product_uom_qty"/>
+                                        <span t-field="line.product_uom"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.price_unit"/>
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.discount"/>%
+                                    </td>
+                                    <td class="text-right">
+                                        <span t-field="line.price_subtotal"/>
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </table>
+
+                    <!-- ── Totals ── -->
+                    <div class="row">
+                        <div class="col-6 offset-6">
+                            <table class="table table-sm">
+                                <tr>
+                                    <td><strong>Subtotal:</strong></td>
+                                    <td class="text-right">
+                                        <span t-field="doc.amount_untaxed"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Tax:</strong></td>
+                                    <td class="text-right">
+                                        <span t-field="doc.amount_tax"/>
+                                    </td>
+                                </tr>
+                                <tr style="font-size: 16px; font-weight: bold; color: #2E86AB;">
+                                    <td><strong>TOTAL:</strong></td>
+                                    <td class="text-right">
+                                        <span t-field="doc.amount_total"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ── Footer ── -->
+                    <div class="mt-5" style="border-top: 1px solid #ccc; padding-top: 10px; font-size: 11px; color: #888;">
+                        <p class="text-center">
+                            Mizan Tech Institute | Tiiseraleh Sales ERP |
+                            Thank you for choosing Mizan Tech Institute
+                        </p>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </t>
+</template>
+</odoo>

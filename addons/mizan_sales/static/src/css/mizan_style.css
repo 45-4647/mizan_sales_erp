@@ -1,0 +1,116 @@
+/* ══════════════════════════════════════════
+   Mizan Tech Institute - Sales ERP Styles
+   Tiiseraleh Theme
+   ══════════════════════════════════════════ */
+
+:root {
+    --mizan-primary: #2E86AB;
+    --mizan-secondary: #A23B72;
+    --mizan-accent: #F18F01;
+    --mizan-dark: #1a1a2e;
+    --mizan-light: #f5f7fa;
+}
+
+/* ── Top Bar Branding ── */
+.o_main_navbar {
+    background: linear-gradient(135deg, var(--mizan-primary), var(--mizan-dark)) !important;
+}
+
+.o_menu_brand {
+    color: #ffffff !important;
+    font-weight: bold !important;
+    font-size: 16px !important;
+}
+
+/* ── Dashboard Cards ── */
+.mizan_dashboard_container {
+    padding: 20px;
+    background-color: var(--mizan-light);
+    min-height: 100vh;
+}
+
+.mizan_header {
+    text-align: center;
+    padding: 20px 0;
+    border-bottom: 3px solid var(--mizan-primary);
+    margin-bottom: 30px;
+}
+
+.mizan_header h1 {
+    color: var(--mizan-primary);
+    font-size: 2.2rem;
+    font-weight: bold;
+}
+
+.mizan_header h3 {
+    color: var(--mizan-secondary);
+    font-size: 1.1rem;
+}
+
+.mizan_card_revenue,
+.mizan_card_growth,
+.mizan_card_leads,
+.mizan_card_quotes {
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+    background: #fff;
+    margin: 10px;
+}
+
+.mizan_card_revenue:hover,
+.mizan_card_growth:hover,
+.mizan_card_leads:hover,
+.mizan_card_quotes:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.mizan_card_revenue {
+    border-top: 4px solid #28a745;
+}
+
+.mizan_card_growth {
+    border-top: 4px solid var(--mizan-primary);
+}
+
+.mizan_card_leads {
+    border-top: 4px solid #dc3545;
+}
+
+.mizan_card_quotes {
+    border-top: 4px solid var(--mizan-accent);
+}
+
+/* ── AI Score Badge ── */
+.mizan_ai_score_hot {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.mizan_ai_score_warm {
+    color: var(--mizan-accent);
+    font-weight: bold;
+}
+
+.mizan_ai_score_cold {
+    color: #6c757d;
+    font-weight: bold;
+}
+
+/* ── Form Pages ── */
+.o_form_view .o_notebook .nav-link.active {
+    color: var(--mizan-primary) !important;
+    border-bottom: 2px solid var(--mizan-primary) !important;
+}
+
+/* ── Buttons ── */
+.btn-primary {
+    background-color: var(--mizan-primary) !important;
+    border-color: var(--mizan-primary) !important;
+}
+
+.btn-primary:hover {
+    background-color: var(--mizan-dark) !important;
+    border-color: var(--mizan-dark) !important;
+}

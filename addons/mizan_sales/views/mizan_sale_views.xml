@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Sale Order Form View Extension ─── -->
+    <record id="mizan_sale_order_form" model="ir.ui.view">
+        <field name="name">mizan.sale.order.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+
+            <!-- Add Mizan tab in the notebook -->
+            <xpath expr="//notebook" position="inside">
+                <page string="🏫 Mizan Tech Info" name="mizan_info">
+                    <group>
+                        <group string="Classification">
+                            <field name="institute_branch"/>
+                            <field name="sales_category"/>
+                            <field name="priority_level"/>
+                            <field name="mizan_reference" readonly="1"/>
+                        </group>
+                        <group string="🤖 AI Analysis">
+                            <field name="ai_lead_score"
+                                   widget="percentpie"
+                                   options="{'title': 'Lead Score'}"/>
+                            <button name="action_compute_ai_score"
+                                    string="🤖 Compute AI Score"
+                                    type="object"
+                                    class="btn-primary"
+                                    icon="fa-magic"/>
+                        </group>
+                    </group>
+                    <group string="AI Recommendation">
+                        <field name="ai_recommendation"
+                               nolabel="1"
+                               widget="text"
+                               attrs="{'readonly': [('id', '!=', False)]}"/>
+                    </group>
+                    <group string="Internal Notes">
+                        <field name="notes_internal" nolabel="1" widget="text"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ─── Sale Order List View Extension ─── -->
+    <record id="mizan_sale_order_tree" model="ir.ui.view">
+        <field name="name">mizan.sale.order.tree</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='amount_total']" position="after">
+                <field name="institute_branch"/>
+                <field name="sales_category"/>
+                <field name="ai_lead_score" string="AI Score"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- ─── Customer Form Extension ─── -->
+    <record id="mizan_partner_form" model="ir.ui.view">
+        <field name="name">mizan.partner.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="🏫 Mizan Profile" name="mizan_profile"
+                      attrs="{'invisible': [('customer_rank', '=', 0)]}">
+                    <group>
+                        <group string="Classification">
+                            <field name="customer_type"/>
+                            <field name="student_id"/>
+                            <field name="enrollment_date"/>
+                            <field name="customer_rating"/>
+                        </group>
+                        <group string="Financials">
+                            <field name="total_purchases" widget="monetary"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes_mizan" nolabel="1" widget="text"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

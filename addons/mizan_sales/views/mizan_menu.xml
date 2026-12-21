@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ─── Main Mizan App Menu ─── -->
+    <menuitem id="menu_mizan_root"
+              name="🏫 Mizan Sales ERP"
+              sequence="1"
+              groups="sales_team.group_sale_salesman"/>
+
+    <!-- Dashboard -->
+    <menuitem id="menu_mizan_dashboard"
+              name="Dashboard"
+              parent="menu_mizan_root"
+              action="action_mizan_dashboard"
+              sequence="1"/>
+
+    <!-- Sales submenu -->
+    <menuitem id="menu_mizan_sales"
+              name="Sales"
+              parent="menu_mizan_root"
+              sequence="2"/>
+
+    <menuitem id="menu_mizan_quotations"
+              name="Quotations"
+              parent="menu_mizan_sales"
+              action="sale.action_quotations_with_onboarding"
+              sequence="1"/>
+
+    <menuitem id="menu_mizan_orders"
+              name="Orders"
+              parent="menu_mizan_sales"
+              action="sale.action_orders"
+              sequence="2"/>
+
+    <!-- CRM submenu -->
+    <menuitem id="menu_mizan_crm"
+              name="CRM Pipeline"
+              parent="menu_mizan_root"
+              sequence="3"/>
+
+    <menuitem id="menu_mizan_leads"
+              name="Leads"
+              parent="menu_mizan_crm"
+              action="crm.crm_lead_all_leads"
+              sequence="1"/>
+
+    <menuitem id="menu_mizan_pipeline"
+              name="Pipeline"
+              parent="menu_mizan_crm"
+              action="crm.crm_lead_opportunities"
+              sequence="2"/>
+
+    <!-- Customers -->
+    <menuitem id="menu_mizan_customers"
+              name="Customers"
+              parent="menu_mizan_root"
+              action="base.action_partner_form"
+              sequence="4"/>
+
+    <!-- Reports -->
+    <menuitem id="menu_mizan_reports"
+              name="Reports"
+              parent="menu_mizan_root"
+              sequence="5"/>
+
+    <menuitem id="menu_mizan_sale_report"
+              name="Sales Analysis"
+              parent="menu_mizan_reports"
+              action="sale.action_order_report_all"
+              sequence="1"/>
+
+    <menuitem id="menu_mizan_invoice_report"
+              name="Invoicing"
+              parent="menu_mizan_reports"
+              action="account.action_move_out_invoice_type"
+              sequence="2"/>
+
+</odoo>
