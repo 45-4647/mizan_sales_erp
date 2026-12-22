@@ -6,7 +6,7 @@ import { useService } from "@web/core/utils/hooks";
 
 /**
  * Mizan Tech Institute - Sales Dashboard Component
- * Tiiseraleh - Sales ERP
+ * Mizan Institute - Sales ERP
  */
 class MizanSalesDashboard extends Component {
     static template = "mizan_sales.Dashboard";

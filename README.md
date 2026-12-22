@@ -178,7 +178,7 @@ mizan-tech-erp/
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Mizan Tech Institute Sales ERP - Tiiseraleh"
+git commit -m "Initial commit: Mizan Tech Institute Sales ERP - Mizan Institute"
 git branch -M main
 git remote add origin https://github.com/YOUR_USERNAME/mizan-tech-sales-erp.git
 git push -u origin main
@@ -190,5 +190,5 @@ git push -u origin main
 
 **Client:** Ahmed  
 **Organization:** Mizan Tech Institute  
-**System Name:** Tiiseraleh Sales ERP  
+**System Name:** Mizan Institute Sales ERP  
 **Platform:** Odoo 16, Port 8087

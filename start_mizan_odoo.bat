@@ -4,7 +4,7 @@ title Mizan Tech Institute - Sales ERP (Port 8087)
 echo.
 echo  =========================================
 echo   Mizan Tech Institute - Sales ERP
-echo   Tiiseraleh - Odoo 16 - Port 8087
+echo   Mizan Institute - Odoo 16 - Port 8087
 echo  =========================================
 echo.
 
