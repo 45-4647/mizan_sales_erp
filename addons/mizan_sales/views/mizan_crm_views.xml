@@ -1,45 +1,313 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+=================================================================
+mizan_crm_views.xml — CRM LEAD/OPPORTUNITY VIEW EXTENSION
+=================================================================
+
+WHAT IS A LEAD vs OPPORTUNITY IN CRM?
+══════════════════════════════════════
+
+LEAD:
+─────
+A LEAD is an UNQUALIFIED contact — someone who showed interest
+but you don't yet know if they are a real potential customer.
+
+Example:
+  - Someone filled a form on your website
+  - Someone called asking about your courses
+  - Someone you met at a conference
+
+A lead has:
+  - Contact name and phone/email
+  - Basic information
+  - LOW probability (you don't know yet)
+  - NOT in the main pipeline view
+
+OPPORTUNITY:
+────────────
+An OPPORTUNITY is a QUALIFIED lead — you have confirmed:
+  - They are a real potential customer
+  - You know what they want to buy
+  - You have estimated the value
+  - You are actively working to win this deal
+
+An opportunity has:
+  - Expected Revenue (how much money)
+  - Probability % (chance of winning)
+  - Stage in the pipeline (New → Qualified → Proposal → Won)
+  - APPEARS in the Kanban pipeline board
+
+FLOW:
+─────
+New Lead → [Qualify it] → Opportunity → [Work it] → Won ✅ or Lost ❌
+                                              ↓
+                                       Sale Quotation created
+
+In Odoo, BOTH leads and opportunities are stored in crm.lead table.
+The difference is the 'type' field:
+  type = 'lead'        → it's a lead
+  type = 'opportunity' → it's an opportunity
+
+WHAT WE ADD:
+────────────
+We add an "AI Scoring" tab to the CRM lead/opportunity form
+with a button to calculate the AI score and show recommendations.
+=================================================================
+-->
+
 <odoo>
 
-    <!-- ─── CRM Lead Form Extension ─── -->
+    <!-- ═══════════════════════════════════════════════════════
+         PART 1: CRM LEAD/OPPORTUNITY FORM VIEW EXTENSION
+         Adds AI Scoring tab to the lead/opportunity form
+    ═══════════════════════════════════════════════════════════ -->
+
     <record id="mizan_crm_lead_form" model="ir.ui.view">
+        <!--
+        id="mizan_crm_lead_form" = unique XML ID for this view record
+        model="ir.ui.view" = we're creating a view record
+        -->
+
         <field name="name">mizan.crm.lead.form</field>
+        <!-- Human-readable name for debugging in Technical menu -->
+
         <field name="model">crm.lead</field>
+        <!--
+        crm.lead = the Python model for leads AND opportunities
+        Both types use the same model (same database table)
+        -->
+
         <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <!--
+        ref="crm.crm_lead_view_form"
+            → "crm" = module name
+            → "crm_lead_view_form" = view XML ID in that module
+            → This is the standard CRM lead/opportunity form view
+            → We EXTEND it (add to it) instead of replacing it
+        
+        HOW TO FIND THE CORRECT inherit_id:
+        ─────────────────────────────────────
+        1. Enable Developer Mode (Settings → Activate Developer Mode)
+        2. Open the form you want to extend
+        3. Click Debug menu (bug icon) → "Edit View"
+        4. You'll see the view name and ID to use as ref
+        -->
+
         <field name="arch" type="xml">
+            <!--
+            Everything inside arch is what gets ADDED to the parent view
+            -->
+
             <xpath expr="//notebook" position="inside">
+                <!--
+                Find the <notebook> in crm_lead_view_form
+                and add our new page INSIDE it (as a new tab)
+                
+                The CRM form already has tabs like:
+                  - "Extra Info"
+                  - "Internal Notes"
+                We're adding our "🤖 AI Scoring" tab
+                -->
+
                 <page string="🤖 AI Scoring" name="ai_scoring">
+                    <!--
+                    Our new tab:
+                    string = tab button label
+                    name = internal ID for this tab
+                    -->
+
                     <group>
+                        <!--
+                        Two-column group layout:
+                        Left group: score fields
+                        Right group: action button
+                        -->
+
                         <group string="AI Score">
+                            <!--
+                            Left column: show the score fields
+                            -->
+
                             <field name="ai_score"/>
+                            <!--
+                            ai_score = Integer field defined in mizan_crm_lead.py
+                            Displays as a plain number input (0-100)
+                            User can manually type a number, or use the button
+                            -->
+
                             <field name="ai_grade"/>
+                            <!--
+                            ai_grade = Computed Selection field
+                            Shows: ❄️ Cold / 🔥 Warm / ⚡ Hot
+                            
+                            This field is COMPUTED (readonly) because:
+                                @api.depends('ai_score')
+                                def _compute_ai_grade(self):
+                            It automatically updates when ai_score changes
+                            
+                            The widget will show it as a dropdown (Selection)
+                            but it's readonly so user can't change it directly
+                            -->
+
                             <field name="institute_program"/>
+                            <!--
+                            institute_program = Selection field
+                            Dropdown showing: Diploma/Short Course/etc.
+                            User fills this to track what program the lead wants
+                            -->
+
                             <field name="follow_up_date"/>
+                            <!--
+                            follow_up_date = Date field
+                            Shows a date picker calendar widget
+                            Salesperson sets when to contact this lead next
+                            -->
                         </group>
+
                         <group string="Actions">
+                            <!--
+                            Right column: the AI score button
+                            -->
+
                             <button name="action_score_lead"
                                     string="🤖 Score This Lead"
                                     type="object"
                                     class="btn-primary"/>
+                            <!--
+                            name="action_score_lead"
+                                → Calls this Python method in mizan_crm_lead.py:
+                                  def action_score_lead(self):
+                                → Odoo passes 'self' = the current crm.lead record
+                            
+                            type="object"
+                                → "object" means call a Python method (server-side)
+                                → The browser sends a JSON request to Odoo server:
+                                  POST /web/dataset/call_button
+                                  { model: 'crm.lead', method: 'action_score_lead', args: [[lead_id]] }
+                                → Python runs the method
+                                → Returns result to browser
+                                → Browser reloads the form to show updated values
+                            
+                            THIS IS HOW XML AND PYTHON COMMUNICATE:
+                            ─────────────────────────────────────────
+                            1. User clicks button in browser
+                            2. Browser sends AJAX/JSON call to Odoo server
+                            3. Odoo server finds the Python class 'crm.lead'
+                            4. Calls the method 'action_score_lead' on the record
+                            5. Python method updates ai_score, ai_grade, ai_next_action
+                            6. Python returns a notification action
+                            7. Browser reloads the form - user sees updated values
+                            -->
                         </group>
+
                     </group>
+                    <!-- End of two-column group -->
+
                     <group string="AI Next Action">
                         <field name="ai_next_action" nolabel="1" widget="text"/>
+                        <!--
+                        ai_next_action = Text field
+                        Shows the AI recommendation (what to do next)
+                        Set by action_score_lead() Python method
+                        
+                        nolabel="1" = hide the "AI Next Action:" label
+                        widget="text" = show as multi-line textarea
+                        -->
                     </group>
-                </page>
-            </xpath>
-        </field>
-    </record>
 
-    <!-- ─── Score All Leads Server Action ─── -->
+                </page>
+                <!-- End of AI Scoring tab -->
+
+            </xpath>
+            <!-- End of xpath modification -->
+
+        </field>
+        <!-- End of arch -->
+
+    </record>
+    <!-- End of CRM lead form view record -->
+
+
+    <!-- ═══════════════════════════════════════════════════════
+         PART 2: SERVER ACTION — "Score All Leads"
+         This creates a bulk action in the Action menu
+    ═══════════════════════════════════════════════════════════ -->
+
     <record id="action_score_all_leads" model="ir.actions.server">
+        <!--
+        model="ir.actions.server" = a server-side action
+        
+        WHAT IS A SERVER ACTION?
+        ─────────────────────────
+        A server action is an action that:
+        1. Appears in the "Action" dropdown menu in list view
+        2. When clicked, runs Python code on the selected records
+        
+        This lets users select multiple leads in the list view,
+        then click Action → "Score All Leads with AI"
+        and all selected leads get scored at once
+        -->
+
         <field name="name">Score All Leads with AI</field>
+        <!-- Label shown in the Action dropdown menu -->
+
         <field name="model_id" ref="crm.model_crm_lead"/>
+        <!--
+        model_id = which model this action is for
+        ref="crm.model_crm_lead" = references the crm.lead model record
+        
+        HOW model_id REFERENCES WORK:
+        ───────────────────────────────
+        Every model in Odoo has a record in ir.model table.
+        When you install the 'crm' module, it creates a record:
+            ir.model(name='crm.lead', model='crm.lead', ...)
+        with XML ID = "crm.model_crm_lead"
+        
+        Pattern: module.model_modelname (dots→underscores in model name)
+        Examples:
+            sale.model_sale_order      → sale.order model
+            crm.model_crm_lead         → crm.lead model
+            account.model_account_move → account.move model
+        -->
+
         <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <!--
+        binding_model_id = makes this action appear in the
+        Action dropdown when viewing crm.lead records
+        
+        Without this, the action exists but isn't accessible from UI
+        With this, it appears in list view → Action menu
+        -->
+
         <field name="state">code</field>
+        <!--
+        state = what type of server action this is
+        "code" = run Python code
+        Other options:
+            "object_create" = create new records
+            "object_write"  = update records
+            "multi"         = chain multiple actions
+        -->
+
         <field name="code">
 records.action_score_lead()
         </field>
+        <!--
+        code = the Python code to execute when this action runs
+        
+        'records' = the selected records (crm.lead recordset)
+        
+        When user selects 10 leads in list view and clicks this action:
+            records = those 10 crm.lead records
+            records.action_score_lead() calls our method on all 10
+        
+        Our action_score_lead() method already loops through self:
+            for lead in self:
+                ...
+        So it handles multiple records correctly
+        -->
+
     </record>
+    <!-- End of server action record -->
 
 </odoo>

@@ -1,146 +1,412 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+=================================================================
+mizan_sale_report_template.xml — PDF REPORT TEMPLATE
+=================================================================
+
+WHAT IS A QWEB REPORT?
+═══════════════════════
+Odoo uses QWeb as its templating engine for PDF reports.
+QWeb is like HTML but with special Odoo tags (t-if, t-foreach, etc.)
+
+HOW PDF REPORTS WORK IN ODOO:
+──────────────────────────────
+1. User clicks Print button on a sale order
+2. Odoo finds the report action (defined in mizan_sale_report.xml)
+3. Odoo calls wkhtmltopdf (a tool that converts HTML to PDF)
+4. wkhtmltopdf renders this QWeb template as HTML
+5. The HTML is converted to PDF and downloaded
+
+HOW QWEB READS PYTHON DATA:
+──────────────────────────────
+In QWeb templates, you have access to:
+  - docs = the records being printed (list of sale.order records)
+  - doc  = one sale.order record (in the loop)
+  - doc.name = the order number
+  - doc.partner_id.name = the customer name
+  - doc.amount_total = the total price
+
+QWEB SPECIAL TAGS:
+───────────────────
+  t-call="..."        = include another template
+  t-foreach="..." t-as="..." = loop through a list
+  t-if="..."          = show/hide based on condition
+  t-esc="..."         = output a value (HTML escaped, safe)
+  t-raw="..."         = output raw HTML (use carefully)
+  t-field="..."       = output a field with Odoo formatting
+  t-options="..."     = formatting options for t-field
+=================================================================
+-->
+
 <odoo>
-<template id="mizan_sale_report_document">
-    <t t-call="web.html_container">
-        <t t-foreach="docs" t-as="doc">
-            <t t-call="web.external_layout">
-                <div class="page">
 
-                    <!-- ── Mizan Tech Header ── -->
-                    <div class="row mb-4" style="border-bottom: 3px solid #2E86AB; padding-bottom: 10px;">
-                        <div class="col-6">
-                            <h2 style="color: #2E86AB; font-weight: bold;">
-                                🏫 Mizan Tech Institute
-                            </h2>
-                            <p style="color: #666; font-size: 12px;">
-                                Mizan Institute - Sales ERP System
+    <template id="mizan_sale_report_document">
+        <!--
+        <template> defines a QWeb template.
+        
+        id="mizan_sale_report_document"
+            → Must match the report_name in mizan_sale_report.xml:
+              <field name="report_name">mizan_sales.mizan_sale_report_document</field>
+            → Full ID = "mizan_sales.mizan_sale_report_document"
+        -->
+
+        <t t-call="web.html_container">
+            <!--
+            t-call = include another template inside this one
+            "web.html_container" = Odoo's standard HTML wrapper
+            It adds:
+                - DOCTYPE declaration
+                - <html><head><body> structure
+                - Standard CSS (Bootstrap)
+                - Page margins and size settings
+            -->
+
+            <t t-foreach="docs" t-as="doc">
+                <!--
+                t-foreach = loop through a list
+                docs = the sale.order records being printed
+                      (could be 1 order or many if bulk printing)
+                t-as="doc" = name each item "doc" inside the loop
+                
+                For each sale order, we generate one full page of PDF
+                -->
+
+                <t t-call="web.external_layout">
+                    <!--
+                    "web.external_layout" = Odoo's standard page layout
+                    It adds:
+                        - Company logo (top left)
+                        - Company address (top right)
+                        - Footer with page number
+                    -->
+
+                    <div class="page">
+                        <!--
+                        class="page" = required wrapper for page content
+                        wkhtmltopdf needs this to handle page breaks correctly
+                        -->
+
+                        <!-- ══════════════════════════════════════
+                             SECTION 1: MIZAN TECH HEADER
+                             Custom branded header with institute name
+                        ══════════════════════════════════════════ -->
+
+                        <div class="row mb-4"
+                             style="border-bottom: 3px solid #2E86AB; padding-bottom: 10px;">
+                            <!--
+                            class="row" = Bootstrap grid row
+                            mb-4 = margin-bottom: 4 (Bootstrap spacing)
+                            style="..." = inline CSS styles
+                            -->
+
+                            <div class="col-6">
+                                <!--
+                                col-6 = takes 6 of 12 columns (half width)
+                                Left half: institute name and subtitle
+                                -->
+
+                                <h2 style="color: #2E86AB; font-weight: bold;">
+                                    🏫 Mizan Tech Institute
+                                </h2>
+                                <p style="color: #666; font-size: 12px;">
+                                    Mizan Institute — Sales ERP System
+                                </p>
+                            </div>
+
+                            <div class="col-6 text-right">
+                                <!--
+                                Right half: document title and reference info
+                                text-right = right-align the text
+                                -->
+
+                                <h3 style="color: #333;">
+                                    <t t-if="doc.state == 'draft'">QUOTATION</t>
+                                    <!--
+                                    t-if = conditional display
+                                    doc.state = the state field of the sale order
+                                    'draft' = quotation not yet confirmed
+                                    Shows "QUOTATION" text if order is draft
+                                    -->
+                                    <t t-else="">SALE ORDER</t>
+                                    <!--
+                                    t-else = shown when t-if is False
+                                    Shows "SALE ORDER" if order is confirmed
+                                    -->
+                                </h3>
+
+                                <p>
+                                    <strong>Ref:</strong>
+                                    <t t-esc="doc.mizan_reference or doc.name"/>
+                                    <!--
+                                    t-esc = output a Python expression as text
+                                    "doc.mizan_reference or doc.name" means:
+                                        → Show mizan_reference if it has a value
+                                        → Otherwise show the standard order name (S00001)
+                                    
+                                    t-esc is SAFE (HTML-escapes special characters)
+                                    Use t-esc for user data to prevent XSS attacks
+                                    -->
+                                </p>
+
+                                <p>
+                                    <strong>Date:</strong>
+                                    <span t-field="doc.date_order"
+                                          t-options='{"widget": "date"}'/>
+                                    <!--
+                                    t-field = output a field with Odoo's formatting
+                                    Difference from t-esc:
+                                        t-esc = raw Python value as string
+                                        t-field = formatted by Odoo (dates, money, etc.)
+                                    
+                                    t-options='{"widget": "date"}'
+                                        → Format as date only (no time)
+                                        → Without this, datetime shows full timestamp
+                                    -->
+                                </p>
+                            </div>
+                        </div>
+                        <!-- End of header section -->
+
+
+                        <!-- ══════════════════════════════════════
+                             SECTION 2: CUSTOMER INFORMATION
+                             Left: billing address, Right: order details
+                        ══════════════════════════════════════════ -->
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Bill To:</strong>
+                                <address>
+                                    <span t-field="doc.partner_id"
+                                          t-options='{"widget": "contact",
+                                                      "fields": ["name","address"]}'/>
+                                    <!--
+                                    doc.partner_id = the customer (Many2one to res.partner)
+                                    
+                                    widget="contact" = special widget that formats
+                                    a contact's name and address nicely
+                                    
+                                    "fields": ["name","address"] = which parts to show
+                                    -->
+                                </address>
+                            </div>
+
+                            <div class="col-6">
+                                <table class="table table-sm table-borderless">
+                                    <!-- Bootstrap table: small size, no borders -->
+                                    <tr>
+                                        <td><strong>Branch:</strong></td>
+                                        <td>
+                                            <t t-esc="dict(doc._fields['institute_branch'].selection).get(doc.institute_branch, '')"/>
+                                            <!--
+                                            This gets the DISPLAY LABEL of a Selection field:
+                                            
+                                            doc._fields['institute_branch']
+                                                → Access the Python field definition
+                                            
+                                            .selection
+                                                → Gets the list of (value, label) tuples:
+                                                  [('main', 'Main Campus'), ('branch1', 'Branch 1'), ...]
+                                            
+                                            dict(...)
+                                                → Converts list of tuples to dictionary:
+                                                  {'main': 'Main Campus', 'branch1': 'Branch 1', ...}
+                                            
+                                            .get(doc.institute_branch, '')
+                                                → Gets the label for the stored value
+                                                → e.g. .get('main', '') returns 'Main Campus'
+                                                → '' = default if not found
+                                            
+                                            WHY NOT JUST USE t-field?
+                                            Selection fields have both a stored value ('main')
+                                            and a display label ('Main Campus').
+                                            t-field shows the label automatically in forms,
+                                            but in QWeb reports we need this trick.
+                                            -->
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Category:</strong></td>
+                                        <td>
+                                            <t t-esc="dict(doc._fields['sales_category'].selection).get(doc.sales_category, '')"/>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>AI Score:</strong></td>
+                                        <td>
+                                            <t t-esc="doc.ai_lead_score"/>/100
+                                            <!--
+                                            t-esc="doc.ai_lead_score" outputs the integer value
+                                            "/100" is literal text appended after it
+                                            Result: "75/100"
+                                            -->
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Salesperson:</strong></td>
+                                        <td>
+                                            <t t-esc="doc.user_id.name"/>
+                                            <!--
+                                            doc.user_id = Many2one to res.users (salesperson)
+                                            .name = the name field of that user
+                                            Odoo follows relational fields with dot notation
+                                            -->
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+
+                        <!-- ══════════════════════════════════════
+                             SECTION 3: ORDER LINES TABLE
+                             Products, quantities, prices
+                        ══════════════════════════════════════════ -->
+
+                        <table class="table table-sm mt-4">
+                            <!-- mt-4 = margin-top: 4 (Bootstrap spacing) -->
+
+                            <thead style="background-color: #2E86AB; color: white;">
+                                <!-- thead = table header row -->
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product / Service</th>
+                                    <th class="text-right">Qty</th>
+                                    <th class="text-right">Unit Price</th>
+                                    <th class="text-right">Discount</th>
+                                    <th class="text-right">Subtotal</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <!-- tbody = table body (data rows) -->
+
+                                <t t-foreach="doc.order_line" t-as="line">
+                                    <!--
+                                    doc.order_line = the One2many field on sale.order
+                                    It's a list of sale.order.line records
+                                    Each line = one product in the order
+                                    t-as="line" = each item is called "line"
+                                    -->
+
+                                    <tr>
+                                        <td>
+                                            <t t-esc="line_index + 1"/>
+                                            <!--
+                                            When using t-foreach, Odoo automatically creates:
+                                            line_index = current index (starts at 0)
+                                            line_index + 1 = row number (starts at 1)
+                                            line_first = True if first item
+                                            line_last = True if last item
+                                            -->
+                                        </td>
+                                        <td>
+                                            <span t-field="line.product_id"/>
+                                            <!--
+                                            line.product_id = Many2one to product.template
+                                            t-field shows the product name
+                                            -->
+                                            <t t-if="line.name">
+                                                <br/>
+                                                <small t-field="line.name"/>
+                                                <!--
+                                                line.name = description of the order line
+                                                Show it on a new line in smaller text
+                                                t-if="line.name" = only show if description exists
+                                                -->
+                                            </t>
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="line.product_uom_qty"/>
+                                            <!-- quantity ordered -->
+                                            <span t-field="line.product_uom"/>
+                                            <!-- unit of measure (pcs, hours, etc.) -->
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="line.price_unit"/>
+                                            <!-- price per unit -->
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="line.discount"/>%
+                                            <!-- discount percentage -->
+                                        </td>
+                                        <td class="text-right">
+                                            <span t-field="line.price_subtotal"/>
+                                            <!-- subtotal = quantity × price - discount -->
+                                        </td>
+                                    </tr>
+                                </t>
+                                <!-- End of order lines loop -->
+
+                            </tbody>
+                        </table>
+
+
+                        <!-- ══════════════════════════════════════
+                             SECTION 4: TOTALS
+                        ══════════════════════════════════════════ -->
+
+                        <div class="row">
+                            <div class="col-6 offset-6">
+                                <!--
+                                offset-6 = skip 6 columns (push to right half)
+                                col-6 = take 6 columns
+                                Together: totals appear on the RIGHT side
+                                -->
+                                <table class="table table-sm">
+                                    <tr>
+                                        <td><strong>Subtotal:</strong></td>
+                                        <td class="text-right">
+                                            <span t-field="doc.amount_untaxed"/>
+                                            <!-- Total before tax -->
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Tax:</strong></td>
+                                        <td class="text-right">
+                                            <span t-field="doc.amount_tax"/>
+                                            <!-- Tax amount -->
+                                        </td>
+                                    </tr>
+                                    <tr style="font-size: 16px; font-weight: bold; color: #2E86AB;">
+                                        <td><strong>TOTAL:</strong></td>
+                                        <td class="text-right">
+                                            <span t-field="doc.amount_total"/>
+                                            <!-- Grand total including tax -->
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+
+
+                        <!-- ══════════════════════════════════════
+                             SECTION 5: FOOTER
+                        ══════════════════════════════════════════ -->
+
+                        <div class="mt-5"
+                             style="border-top: 1px solid #ccc; padding-top: 10px;
+                                    font-size: 11px; color: #888;">
+                            <p class="text-center">
+                                Mizan Tech Institute |
+                                Mizan Institute Sales ERP |
+                                Thank you for choosing Mizan Tech Institute
                             </p>
                         </div>
-                        <div class="col-6 text-right">
-                            <h3 style="color: #333;">
-                                <t t-if="doc.state == 'draft'">QUOTATION</t>
-                                <t t-else="">SALE ORDER</t>
-                            </h3>
-                            <p>
-                                <strong>Ref:</strong>
-                                <t t-esc="doc.mizan_reference or doc.name"/>
-                            </p>
-                            <p>
-                                <strong>Date:</strong>
-                                <span t-field="doc.date_order" t-options='{"widget": "date"}'/>
-                            </p>
-                        </div>
+
                     </div>
+                    <!-- End of <div class="page"> -->
 
-                    <!-- ── Customer Info ── -->
-                    <div class="row mb-3">
-                        <div class="col-6">
-                            <strong>Bill To:</strong>
-                            <address>
-                                <span t-field="doc.partner_id"
-                                      t-options='{"widget": "contact", "fields": ["name","address"]}'/>
-                            </address>
-                        </div>
-                        <div class="col-6">
-                            <table class="table table-sm table-borderless">
-                                <tr>
-                                    <td><strong>Branch:</strong></td>
-                                    <td><t t-esc="dict(doc._fields['institute_branch'].selection).get(doc.institute_branch, '')"/></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Category:</strong></td>
-                                    <td><t t-esc="dict(doc._fields['sales_category'].selection).get(doc.sales_category, '')"/></td>
-                                </tr>
-                                <tr>
-                                    <td><strong>AI Score:</strong></td>
-                                    <td><t t-esc="doc.ai_lead_score"/>/100</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Salesperson:</strong></td>
-                                    <td><t t-esc="doc.user_id.name"/></td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
+                </t>
+                <!-- End of t-call="web.external_layout" -->
 
-                    <!-- ── Order Lines ── -->
-                    <table class="table table-sm mt-4">
-                        <thead style="background-color: #2E86AB; color: white;">
-                            <tr>
-                                <th>#</th>
-                                <th>Product / Service</th>
-                                <th class="text-right">Qty</th>
-                                <th class="text-right">Unit Price</th>
-                                <th class="text-right">Discount</th>
-                                <th class="text-right">Subtotal</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <t t-foreach="doc.order_line" t-as="line">
-                                <tr>
-                                    <td><t t-esc="line_index + 1"/></td>
-                                    <td>
-                                        <span t-field="line.product_id"/>
-                                        <t t-if="line.name">
-                                            <br/>
-                                            <small t-field="line.name"/>
-                                        </t>
-                                    </td>
-                                    <td class="text-right">
-                                        <span t-field="line.product_uom_qty"/>
-                                        <span t-field="line.product_uom"/>
-                                    </td>
-                                    <td class="text-right">
-                                        <span t-field="line.price_unit"/>
-                                    </td>
-                                    <td class="text-right">
-                                        <span t-field="line.discount"/>%
-                                    </td>
-                                    <td class="text-right">
-                                        <span t-field="line.price_subtotal"/>
-                                    </td>
-                                </tr>
-                            </t>
-                        </tbody>
-                    </table>
-
-                    <!-- ── Totals ── -->
-                    <div class="row">
-                        <div class="col-6 offset-6">
-                            <table class="table table-sm">
-                                <tr>
-                                    <td><strong>Subtotal:</strong></td>
-                                    <td class="text-right">
-                                        <span t-field="doc.amount_untaxed"/>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Tax:</strong></td>
-                                    <td class="text-right">
-                                        <span t-field="doc.amount_tax"/>
-                                    </td>
-                                </tr>
-                                <tr style="font-size: 16px; font-weight: bold; color: #2E86AB;">
-                                    <td><strong>TOTAL:</strong></td>
-                                    <td class="text-right">
-                                        <span t-field="doc.amount_total"/>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- ── Footer ── -->
-                    <div class="mt-5" style="border-top: 1px solid #ccc; padding-top: 10px; font-size: 11px; color: #888;">
-                        <p class="text-center">
-                            Mizan Tech Institute | Mizan Institute Sales ERP |
-                            Thank you for choosing Mizan Tech Institute
-                        </p>
-                    </div>
-
-                </div>
             </t>
+            <!-- End of t-foreach loop over docs -->
+
         </t>
-    </t>
-</template>
+        <!-- End of t-call="web.html_container" -->
+
+    </template>
+    <!-- End of QWeb template -->
+
 </odoo>

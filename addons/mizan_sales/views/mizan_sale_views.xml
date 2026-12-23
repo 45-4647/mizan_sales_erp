@@ -1,85 +1,376 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+=================================================================
+mizan_sale_views.xml — SALE ORDER & CUSTOMER VIEW EXTENSIONS
+=================================================================
+This file defines HOW the UI looks in the browser.
+
+HOW XML VIEWS WORK IN ODOO:
+────────────────────────────
+1. Odoo has BUILT-IN views for every standard model
+   (sale.order already has a form, list, search view)
+
+2. We use INHERITANCE to ADD to those existing views
+   instead of replacing them completely
+
+3. The XML is loaded into the database when module installs
+   Odoo reads it and stores the view definition in ir.ui.view table
+
+4. When a user opens a form in the browser:
+   - Browser asks Odoo: "Give me the view for sale.order"
+   - Odoo combines: base view + all inherited views
+   - Sends the combined HTML to the browser
+
+HOW XML COMMUNICATES WITH PYTHON:
+───────────────────────────────────
+- field name="xyz"  → reads/writes the Python field self.xyz
+- button name="abc" type="object" → calls the Python method abc()
+- attrs="{...}"     → Python field values control visibility
+- domain="[...]"    → Python-style filter on related records
+
+XML TAGS USED IN ODOO VIEWS:
+──────────────────────────────
+<record>    = create or update a record in the database
+<field>     = display/edit one field value
+<group>     = arrange fields in a grid layout
+<page>      = a tab inside a notebook
+<notebook>  = container for multiple tabs
+<button>    = clickable button that calls a Python method
+<xpath>     = find a location in the parent view to modify
+=================================================================
+-->
+
 <odoo>
+    <!--
+    <odoo> is the ROOT tag of every Odoo XML data file.
+    Everything must be inside <odoo>...</odoo>
+    -->
 
-    <!-- ─── Sale Order Form View Extension ─── -->
+    <!-- ═══════════════════════════════════════════════════════
+         PART 1: SALE ORDER FORM VIEW EXTENSION
+         Adds a new "Mizan Tech Info" tab to the sale order form
+    ═══════════════════════════════════════════════════════════ -->
+
     <record id="mizan_sale_order_form" model="ir.ui.view">
-        <field name="name">mizan.sale.order.form</field>
-        <field name="model">sale.order</field>
-        <field name="inherit_id" ref="sale.view_order_form"/>
-        <field name="arch" type="xml">
+        <!--
+        <record> creates or updates a record in the database.
+        
+        id="mizan_sale_order_form"
+            → This is the XML ID (external ID) of this record
+            → Used to reference this view from other places
+            → Must be unique within the module
+            → Full ID = "mizan_sales.mizan_sale_order_form"
+        
+        model="ir.ui.view"
+            → ir.ui.view = the Odoo model that stores all views
+            → We are creating a new record in the ir.ui.view table
+            → This is HOW views get registered in Odoo
+        -->
 
-            <!-- Add Mizan tab in the notebook -->
+        <field name="name">mizan.sale.order.form</field>
+        <!--
+        name = human-readable identifier for this view
+        Used in the Technical menu to find/debug views
+        Convention: use dots like Python model names
+        -->
+
+        <field name="model">sale.order</field>
+        <!--
+        model = WHICH Python model this view is for
+        This tells Odoo: "This view displays sale.order records"
+        When user opens a sale order, Odoo looks for views
+        where model = 'sale.order' and combines them all
+        -->
+
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <!--
+        inherit_id = which EXISTING view we are extending
+        ref="sale.view_order_form" means:
+            → module "sale" has a view with id "view_order_form"
+            → We will ADD to that existing view
+        
+        Without inherit_id, we would REPLACE the view entirely
+        With inherit_id, we ADD our changes on top of the original
+        
+        ref="module.xml_id" is how you reference records across modules
+        -->
+
+        <field name="arch" type="xml">
+            <!--
+            arch = "architecture" of the view
+            type="xml" means the content is XML (not text)
+            
+            Everything inside <arch> defines what gets ADDED
+            to the parent view (sale.view_order_form)
+            -->
+
             <xpath expr="//notebook" position="inside">
+                <!--
+                <xpath> finds a location in the PARENT view
+                
+                expr="//notebook"
+                    → XPath expression to find the element
+                    → // means "anywhere in the document"
+                    → notebook = find the <notebook> element
+                    → The parent sale order form has a <notebook>
+                      with tabs like "Order Lines", "Other Info"
+                
+                position="inside"
+                    → WHERE to insert our new content
+                    → "inside" = add inside the found element
+                    → Other options:
+                      "before"  = insert before the found element
+                      "after"   = insert after the found element
+                      "replace" = replace the found element
+                      "attributes" = modify attributes of found element
+                -->
+
                 <page string="🏫 Mizan Tech Info" name="mizan_info">
+                    <!--
+                    <page> = one TAB inside the notebook
+                    
+                    string="🏫 Mizan Tech Info"
+                        → The text shown on the tab button
+                    
+                    name="mizan_info"
+                        → Internal identifier for this page
+                        → Used if other views want to reference this tab
+                    -->
+
                     <group>
+                        <!--
+                        <group> arranges its children in a 2-column grid
+                        Left column: field labels
+                        Right column: field values
+                        -->
+
                         <group string="Classification">
+                            <!--
+                            Nested <group> creates a sub-section
+                            string="Classification" = section title shown above
+                            -->
+
                             <field name="institute_branch"/>
+                            <!--
+                            <field name="xyz"/> displays the field called xyz
+                            
+                            name="institute_branch"
+                                → Refers to the Python field we defined in
+                                  mizan_sale_order.py:
+                                  institute_branch = fields.Selection(...)
+                            
+                            Odoo AUTOMATICALLY:
+                                → Shows the right widget (dropdown for Selection)
+                                → Shows the label from the field's string= parameter
+                                → Saves changes back to the database
+                            -->
+
                             <field name="sales_category"/>
+                            <!-- Shows the sales_category Selection field -->
+
                             <field name="priority_level"/>
+                            <!-- Shows the priority_level Selection field -->
+
                             <field name="mizan_reference" readonly="1"/>
+                            <!--
+                            readonly="1" in the view means:
+                                → Even if the Python field is not readonly,
+                                  force it to be readonly in THIS view
+                            1 = True, 0 = False in Odoo XML
+                            -->
                         </group>
+
                         <group string="🤖 AI Analysis">
                             <field name="ai_lead_score"
                                    widget="percentpie"
                                    options="{'title': 'Lead Score'}"/>
+                            <!--
+                            widget="percentpie"
+                                → Overrides the default widget for this field
+                                → Integer fields normally show as a number input
+                                → "percentpie" shows a circular progress chart
+                                → Other common widgets:
+                                  "monetary" = shows currency symbol
+                                  "char" = plain text
+                                  "text" = multi-line textarea
+                                  "many2many_tags" = shows tags/chips
+                            
+                            options="{'title': 'Lead Score'}"
+                                → Extra configuration passed to the widget
+                                → This sets the title on the pie chart
+                            -->
+
                             <button name="action_compute_ai_score"
                                     string="🤖 Compute AI Score"
                                     type="object"
                                     class="btn-primary"
                                     icon="fa-magic"/>
+                            <!--
+                            <button> creates a clickable button
+                            
+                            name="action_compute_ai_score"
+                                → The name of the Python METHOD to call
+                                → Must match EXACTLY with the method name in
+                                  mizan_sale_order.py:
+                                  def action_compute_ai_score(self):
+                            
+                            string="🤖 Compute AI Score"
+                                → Text displayed on the button
+                            
+                            type="object"
+                                → "object" = call a Python method
+                                → Other types:
+                                  "action" = open another view/window
+                                  "url" = open a URL
+                            
+                            class="btn-primary"
+                                → CSS class for styling (blue button)
+                                → Uses Bootstrap CSS classes
+                                → Other options: btn-secondary, btn-danger
+                            
+                            icon="fa-magic"
+                                → Font Awesome icon name (shown before text)
+                                → fa-magic = magic wand icon ✨
+                            -->
                         </group>
                     </group>
+
                     <group string="AI Recommendation">
                         <field name="ai_recommendation"
                                nolabel="1"
-                               widget="text"
-                               attrs="{'readonly': [('id', '!=', False)]}"/>
+                               widget="text"/>
+                        <!--
+                        nolabel="1"
+                            → Don't show the field label (hide "AI Recommendation:")
+                            → Useful when the group title already explains the content
+                        
+                        widget="text"
+                            → Force multi-line textarea display
+                        -->
                     </group>
+
                     <group string="Internal Notes">
                         <field name="notes_internal" nolabel="1" widget="text"/>
                     </group>
+
                 </page>
+                <!-- End of our new tab -->
+
             </xpath>
+            <!-- End of xpath — we've finished modifying the notebook -->
 
         </field>
-    </record>
+        <!-- End of arch -->
 
-    <!-- ─── Sale Order List View Extension ─── -->
+    </record>
+    <!-- End of sale order form view record -->
+
+
+    <!-- ═══════════════════════════════════════════════════════
+         PART 2: SALE ORDER LIST VIEW EXTENSION
+         Adds branch and category columns to the orders list
+    ═══════════════════════════════════════════════════════════ -->
+
     <record id="mizan_sale_order_tree" model="ir.ui.view">
         <field name="name">mizan.sale.order.tree</field>
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_quotation_tree"/>
+        <!--
+        ref="sale.view_quotation_tree"
+            → Extends the QUOTATION LIST VIEW (the table of orders)
+            → We will add columns to this table
+        -->
         <field name="arch" type="xml">
+
             <xpath expr="//field[@name='amount_total']" position="after">
+                <!--
+                expr="//field[@name='amount_total']"
+                    → Find the field element where name attribute = 'amount_total'
+                    → @name='amount_total' is XPath attribute selector
+                    → This finds the "Total" column in the list
+                
+                position="after"
+                    → Insert our new columns AFTER the Total column
+                -->
+
                 <field name="institute_branch"/>
+                <!-- Add "Branch" column to the list -->
+
                 <field name="sales_category"/>
+                <!-- Add "Category" column to the list -->
+
                 <field name="ai_lead_score" string="AI Score"/>
+                <!--
+                string="AI Score" overrides the field's default label
+                in this specific view only
+                -->
+
             </xpath>
         </field>
     </record>
 
-    <!-- ─── Customer Form Extension ─── -->
+
+    <!-- ═══════════════════════════════════════════════════════
+         PART 3: CUSTOMER FORM VIEW EXTENSION
+         Adds "Mizan Profile" tab to the customer form
+    ═══════════════════════════════════════════════════════════ -->
+
     <record id="mizan_partner_form" model="ir.ui.view">
         <field name="name">mizan.partner.form</field>
         <field name="model">res.partner</field>
+        <!--
+        model="res.partner" = this view is for the Contact model
+        res.partner stores customers, suppliers, and all contacts
+        -->
         <field name="inherit_id" ref="base.view_partner_form"/>
+        <!--
+        ref="base.view_partner_form"
+            → Extends the standard CONTACT form view
+            → defined in the 'base' module
+        -->
         <field name="arch" type="xml">
+
             <xpath expr="//notebook" position="inside">
+                <!-- Add a new tab inside the contact form's notebook -->
+
                 <page string="🏫 Mizan Profile" name="mizan_profile">
+                    <!--
+                    This tab shows the Mizan-specific customer info
+                    It appears for ALL contacts (customers and others)
+                    You can add attrs to hide it for non-customers if needed
+                    -->
+
                     <group>
                         <group string="Classification">
                             <field name="customer_type"/>
+                            <!-- Dropdown: Individual/Corporate/Government/NGO -->
+
                             <field name="student_id"/>
+                            <!-- Text field for student/client ID -->
+
                             <field name="enrollment_date"/>
+                            <!-- Date picker for enrollment date -->
+
                             <field name="customer_rating"/>
+                            <!-- Star rating dropdown -->
                         </group>
+
                         <group string="Financials">
                             <field name="total_purchases" widget="monetary"/>
+                            <!--
+                            widget="monetary"
+                                → Shows the number with currency symbol
+                                → e.g. "ETB 15,000.00"
+                                → Requires a currency field on the model
+                                → Uses company currency by default
+                            -->
                         </group>
                     </group>
+
                     <group string="Notes">
                         <field name="notes_mizan" nolabel="1" widget="text"/>
                     </group>
+
                 </page>
             </xpath>
         </field>
