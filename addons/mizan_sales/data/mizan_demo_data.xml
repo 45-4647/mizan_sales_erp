@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<data noupdate="1">
+<!-- noupdate="1" means this data loads ONCE on install and never overwrites -->
+
+    <!-- ══════════════════════════════════════════════
+         SAMPLE CUSTOMERS (5 students + 2 corporates)
+    ══════════════════════════════════════════════════ -->
+
+    <record id="demo_customer_1" model="res.partner">
+        <field name="name">Ahmed Mohammed</field>
+        <field name="email">ahmed.mohammed@email.com</field>
+        <field name="phone">+251911001001</field>
+        <field name="city">Addis Ababa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="customer_type">individual</field>
+        <field name="student_id">MTI-2024-001</field>
+        <field name="customer_rating">5</field>
+    </record>
+
+    <record id="demo_customer_2" model="res.partner">
+        <field name="name">Sara Tesfaye</field>
+        <field name="email">sara.tesfaye@email.com</field>
+        <field name="phone">+251922002002</field>
+        <field name="city">Addis Ababa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="customer_type">individual</field>
+        <field name="student_id">MTI-2024-002</field>
+        <field name="customer_rating">4</field>
+    </record>
+
+    <record id="demo_customer_3" model="res.partner">
+        <field name="name">Yonas Bekele</field>
+        <field name="email">yonas.bekele@email.com</field>
+        <field name="phone">+251933003003</field>
+        <field name="city">Hawassa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="customer_type">individual</field>
+        <field name="student_id">MTI-2024-003</field>
+        <field name="customer_rating">3</field>
+    </record>
+
+    <record id="demo_customer_4" model="res.partner">
+        <field name="name">Meron Alemu</field>
+        <field name="email">meron.alemu@email.com</field>
+        <field name="phone">+251944004004</field>
+        <field name="city">Dire Dawa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="customer_type">individual</field>
+        <field name="student_id">MTI-2024-004</field>
+        <field name="customer_rating">4</field>
+    </record>
+
+    <record id="demo_customer_5" model="res.partner">
+        <field name="name">Dawit Girma</field>
+        <field name="email">dawit.girma@email.com</field>
+        <field name="phone">+251955005005</field>
+        <field name="city">Bahir Dar</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="customer_type">individual</field>
+        <field name="student_id">MTI-2024-005</field>
+        <field name="customer_rating">5</field>
+    </record>
+
+    <record id="demo_customer_corp_1" model="res.partner">
+        <field name="name">Ethio Telecom HR Department</field>
+        <field name="email">hr@ethiotelecom.et</field>
+        <field name="phone">+251111111111</field>
+        <field name="city">Addis Ababa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="is_company">1</field>
+        <field name="customer_type">corporate</field>
+        <field name="student_id">MTI-CORP-001</field>
+        <field name="customer_rating">5</field>
+    </record>
+
+    <record id="demo_customer_corp_2" model="res.partner">
+        <field name="name">CBE Training Center</field>
+        <field name="email">training@cbe.com.et</field>
+        <field name="phone">+251112222222</field>
+        <field name="city">Addis Ababa</field>
+        <field name="country_id" ref="base.et"/>
+        <field name="customer_rank">1</field>
+        <field name="is_company">1</field>
+        <field name="customer_type">government</field>
+        <field name="student_id">MTI-CORP-002</field>
+        <field name="customer_rating">4</field>
+    </record>
+
+
+    <!-- ══════════════════════════════════════════════
+         SAMPLE PRODUCTS (Training programs)
+    ══════════════════════════════════════════════════ -->
+
+    <record id="demo_product_1" model="product.template">
+        <field name="name">Python Programming Diploma</field>
+        <field name="type">service</field>
+        <field name="list_price">15000.00</field>
+        <field name="description_sale">
+            6-month intensive Python programming diploma.
+            Covers basics to advanced topics including
+            web development, data analysis, and automation.
+        </field>
+    </record>
+
+    <record id="demo_product_2" model="product.template">
+        <field name="name">Data Science Short Course</field>
+        <field name="type">service</field>
+        <field name="list_price">8000.00</field>
+        <field name="description_sale">
+            3-month data science course covering
+            Python, Pandas, Machine Learning basics.
+        </field>
+    </record>
+
+    <record id="demo_product_3" model="product.template">
+        <field name="name">Web Development Certification</field>
+        <field name="type">service</field>
+        <field name="list_price">12000.00</field>
+        <field name="description_sale">
+            Full-stack web development certification.
+            HTML, CSS, JavaScript, React, Node.js.
+        </field>
+    </record>
+
+    <record id="demo_product_4" model="product.template">
+        <field name="name">Corporate IT Training Package</field>
+        <field name="type">service</field>
+        <field name="list_price">50000.00</field>
+        <field name="description_sale">
+            Custom corporate training package for teams.
+            Includes 20 seats, trainer, materials.
+        </field>
+    </record>
+
+    <record id="demo_product_5" model="product.template">
+        <field name="name">Cybersecurity Awareness Workshop</field>
+        <field name="type">service</field>
+        <field name="list_price">5000.00</field>
+        <field name="description_sale">
+            1-week cybersecurity awareness workshop.
+            For non-technical staff and managers.
+        </field>
+    </record>
+
+
+    <!-- ══════════════════════════════════════════════
+         SAMPLE CRM LEADS (potential students)
+    ══════════════════════════════════════════════════ -->
+
+    <record id="demo_lead_1" model="crm.lead">
+        <field name="name">Interested in Python Diploma</field>
+        <field name="contact_name">Hana Tadesse</field>
+        <field name="email_from">hana.tadesse@gmail.com</field>
+        <field name="phone">+251966001001</field>
+        <field name="type">lead</field>
+        <field name="expected_revenue">15000</field>
+        <field name="probability">30</field>
+        <field name="institute_program">diploma</field>
+        <field name="ai_score">35</field>
+        <field name="ai_grade">warm</field>
+        <field name="ai_next_action">📧 Send Python Diploma brochure and schedule a demo call.</field>
+    </record>
+
+    <record id="demo_lead_2" model="crm.lead">
+        <field name="name">Data Science Course Inquiry</field>
+        <field name="contact_name">Kebede Worku</field>
+        <field name="email_from">kebede.worku@gmail.com</field>
+        <field name="phone">+251977002002</field>
+        <field name="type">lead</field>
+        <field name="expected_revenue">8000</field>
+        <field name="probability">20</field>
+        <field name="institute_program">short_course</field>
+        <field name="ai_score">22</field>
+        <field name="ai_grade">cold</field>
+        <field name="ai_next_action">📬 Add to newsletter. Invite to free data science webinar.</field>
+    </record>
+
+    <record id="demo_lead_3" model="crm.lead">
+        <field name="name">Corporate Training - Ethio Bank</field>
+        <field name="contact_name">Tigist Haile</field>
+        <field name="email_from">tigist.haile@ethiobank.com</field>
+        <field name="phone">+251988003003</field>
+        <field name="type">opportunity</field>
+        <field name="expected_revenue">75000</field>
+        <field name="probability">70</field>
+        <field name="institute_program">corporate</field>
+        <field name="ai_score">82</field>
+        <field name="ai_grade">hot</field>
+        <field name="ai_next_action">📞 Call within 24 hours. Prepare customized corporate proposal.</field>
+    </record>
+
+    <record id="demo_lead_4" model="crm.lead">
+        <field name="name">Web Dev Certification - 3 Students</field>
+        <field name="contact_name">Biruk Assefa</field>
+        <field name="email_from">biruk.assefa@gmail.com</field>
+        <field name="phone">+251999004004</field>
+        <field name="type">opportunity</field>
+        <field name="expected_revenue">36000</field>
+        <field name="probability">60</field>
+        <field name="institute_program">certification</field>
+        <field name="ai_score">68</field>
+        <field name="ai_grade">hot</field>
+        <field name="ai_next_action">📞 Follow up today. 3 students ready to enroll together.</field>
+    </record>
+
+    <record id="demo_lead_5" model="crm.lead">
+        <field name="name">Cybersecurity Workshop - NGO</field>
+        <field name="contact_name">Almaz Solomon</field>
+        <field name="email_from">almaz@ngoethiopia.org</field>
+        <field name="phone">+251900005005</field>
+        <field name="type">opportunity</field>
+        <field name="expected_revenue">25000</field>
+        <field name="probability">45</field>
+        <field name="institute_program">short_course</field>
+        <field name="ai_score">48</field>
+        <field name="ai_grade">warm</field>
+        <field name="ai_next_action">📧 Send NGO discount offer. Schedule demo for their team.</field>
+    </record>
+
+</data>
+</odoo>

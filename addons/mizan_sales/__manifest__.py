@@ -110,6 +110,10 @@
         # Creates the sale order sequence (MTI/SALE/2024/00001)
         # and default sales team
 
+        'data/mizan_demo_data.xml',
+        # Sample data: 7 customers, 5 products, 5 CRM leads
+        # Loads once on install (noupdate=1)
+
         # 3. VIEWS — UI definitions (forms, lists, menus)
         'views/mizan_sale_views.xml',
         # Adds "Mizan Tech Info" tab to Sale Order form
