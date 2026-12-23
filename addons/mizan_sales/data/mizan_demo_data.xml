@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
 <data noupdate="1">
-<!-- noupdate="1" means this data loads ONCE on install and never overwrites -->
 
-    <!-- ══════════════════════════════════════════════
-         SAMPLE CUSTOMERS (5 students + 2 corporates)
-    ══════════════════════════════════════════════════ -->
+    <!-- ══════════════════════════════════════════
+         SAMPLE CUSTOMERS
+    ══════════════════════════════════════════════ -->
 
     <record id="demo_customer_1" model="res.partner">
         <field name="name">Ahmed Mohammed</field>
@@ -94,65 +93,51 @@
     </record>
 
 
-    <!-- ══════════════════════════════════════════════
-         SAMPLE PRODUCTS (Training programs)
-    ══════════════════════════════════════════════════ -->
+    <!-- ══════════════════════════════════════════
+         SAMPLE PRODUCTS
+    ══════════════════════════════════════════════ -->
 
     <record id="demo_product_1" model="product.template">
         <field name="name">Python Programming Diploma</field>
         <field name="type">service</field>
         <field name="list_price">15000.00</field>
-        <field name="description_sale">
-            6-month intensive Python programming diploma.
-            Covers basics to advanced topics including
-            web development, data analysis, and automation.
-        </field>
+        <field name="description_sale">6-month intensive Python programming diploma.</field>
     </record>
 
     <record id="demo_product_2" model="product.template">
         <field name="name">Data Science Short Course</field>
         <field name="type">service</field>
         <field name="list_price">8000.00</field>
-        <field name="description_sale">
-            3-month data science course covering
-            Python, Pandas, Machine Learning basics.
-        </field>
+        <field name="description_sale">3-month data science course covering Python, Pandas, ML basics.</field>
     </record>
 
     <record id="demo_product_3" model="product.template">
         <field name="name">Web Development Certification</field>
         <field name="type">service</field>
         <field name="list_price">12000.00</field>
-        <field name="description_sale">
-            Full-stack web development certification.
-            HTML, CSS, JavaScript, React, Node.js.
-        </field>
+        <field name="description_sale">Full-stack web development certification.</field>
     </record>
 
     <record id="demo_product_4" model="product.template">
         <field name="name">Corporate IT Training Package</field>
         <field name="type">service</field>
         <field name="list_price">50000.00</field>
-        <field name="description_sale">
-            Custom corporate training package for teams.
-            Includes 20 seats, trainer, materials.
-        </field>
+        <field name="description_sale">Custom corporate training package for teams. 20 seats.</field>
     </record>
 
     <record id="demo_product_5" model="product.template">
         <field name="name">Cybersecurity Awareness Workshop</field>
         <field name="type">service</field>
         <field name="list_price">5000.00</field>
-        <field name="description_sale">
-            1-week cybersecurity awareness workshop.
-            For non-technical staff and managers.
-        </field>
+        <field name="description_sale">1-week cybersecurity awareness workshop.</field>
     </record>
 
 
-    <!-- ══════════════════════════════════════════════
-         SAMPLE CRM LEADS (potential students)
-    ══════════════════════════════════════════════════ -->
+    <!-- ══════════════════════════════════════════
+         SAMPLE CRM LEADS
+         NOTE: ai_grade is NOT set here because it
+         is a computed field (auto-calculated from ai_score)
+    ══════════════════════════════════════════════ -->
 
     <record id="demo_lead_1" model="crm.lead">
         <field name="name">Interested in Python Diploma</field>
@@ -164,7 +149,6 @@
         <field name="probability">30</field>
         <field name="institute_program">diploma</field>
         <field name="ai_score">35</field>
-        <field name="ai_grade">warm</field>
         <field name="ai_next_action">📧 Send Python Diploma brochure and schedule a demo call.</field>
     </record>
 
@@ -178,7 +162,6 @@
         <field name="probability">20</field>
         <field name="institute_program">short_course</field>
         <field name="ai_score">22</field>
-        <field name="ai_grade">cold</field>
         <field name="ai_next_action">📬 Add to newsletter. Invite to free data science webinar.</field>
     </record>
 
@@ -192,7 +175,6 @@
         <field name="probability">70</field>
         <field name="institute_program">corporate</field>
         <field name="ai_score">82</field>
-        <field name="ai_grade">hot</field>
         <field name="ai_next_action">📞 Call within 24 hours. Prepare customized corporate proposal.</field>
     </record>
 
@@ -206,7 +188,6 @@
         <field name="probability">60</field>
         <field name="institute_program">certification</field>
         <field name="ai_score">68</field>
-        <field name="ai_grade">hot</field>
         <field name="ai_next_action">📞 Follow up today. 3 students ready to enroll together.</field>
     </record>
 
@@ -220,7 +201,6 @@
         <field name="probability">45</field>
         <field name="institute_program">short_course</field>
         <field name="ai_score">48</field>
-        <field name="ai_grade">warm</field>
         <field name="ai_next_action">📧 Send NGO discount offer. Schedule demo for their team.</field>
     </record>
 
