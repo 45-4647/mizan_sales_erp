@@ -1,15 +1,15 @@
-# Odoo
+# Python compiled files
 *.pyc
-__pycache__/
 *.pyo
 *.pyd
-.Python
+__pycache__/
 
-# Logs
+# Odoo runtime folders (auto-created, not part of project)
 logs/
-*.log
+sessions/
+config/
 
-# OS
+# OS files
 .DS_Store
 Thumbs.db
 
@@ -18,10 +18,7 @@ Thumbs.db
 .idea/
 *.swp
 
-# Secrets (never commit passwords)
-config/odoo.conf
-
-# Python
+# Python packaging
 *.egg-info/
 dist/
 build/
